@@ -1,0 +1,22 @@
+body {
+  text-align: center;
+  font-family: sans-serif;
+  background: #f0f0f0;
+}
+
+#bars-container {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 300px;
+  margin: 20px auto;
+  border: 1px solid #ccc;
+  background: rgb(225, 226, 231);
+  max-width: 90%;
+}
+
+.bar {
+  width: 10px;
+  margin: 0 1px;
+  background-color: teal;
+}
