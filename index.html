@@ -2,21 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Bubble Sort Visualizer</title>
+  <title>Sorting Visualizer</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <h1>Sorting Visualizer</h1>
 
-<select id="algorithm">
-  <option value="bubble">Bubble Sort</option>
-  <option value="quick">Quick Sort</option>
-  <option value="merge">Merge Sort</option>
-</select>
+  <select id="algorithm">
+    <option value="bubble">Bubble Sort</option>
+    <option value="selection">Selection Sort</option>
+    <option value="insertion">Insertion Sort</option>
+    <option value="merge">Merge Sort</option>
+    <option value="quick">Quick Sort</option>
+  </select>
 
-<button onclick="generateBars()">Generate Array</button>
-<button onclick="startSort()">Sort</button>
-
+  <button onclick="generateBars()">Generate Array</button>
+  <button onclick="startSort()">Sort</button>
 
   <div id="bars-container"></div>
 

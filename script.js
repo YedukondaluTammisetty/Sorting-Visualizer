@@ -1,14 +1,12 @@
+const container = document.getElementById("bars-container");
 let array = [];
 
-function generateBars() {
-  array = [];
-  const container = document.getElementById("bars-container");
+function generateBars(num = 30) {
   container.innerHTML = "";
-
-  for (let i = 0; i < 30; i++) {
-    const value = Math.floor(Math.random() * 250) + 20;
+  array = [];
+  for (let i = 0; i < num; i++) {
+    const value = Math.floor(Math.random() * 300) + 10;
     array.push(value);
-
     const bar = document.createElement("div");
     bar.classList.add("bar");
     bar.style.height = `${value}px`;
@@ -16,144 +14,168 @@ function generateBars() {
   }
 }
 
+async function startSort() {
+  const algorithm = document.getElementById("algorithm").value;
+  switch (algorithm) {
+    case "bubble":
+      await bubbleSort();
+      break;
+    case "selection":
+      await selectionSort();
+      break;
+    case "insertion":
+      await insertionSort();
+      break;
+    case "merge":
+      await mergeSortWrapper();
+      break;
+    case "quick":
+      await quickSortWrapper();
+      break;
+  }
+}
+
+// Utility delay
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function startSort() {
-  const algorithm = document.getElementById("algorithm").value;
-  if (algorithm === "bubble") {
-    await bubbleSort();
-  } else if (algorithm === "quick") {
-    await quickSort(0, array.length - 1);
-    markSorted();
-  } else if (algorithm === "merge") {
-    await mergeSort(0, array.length - 1);
-    markSorted();
-  }
-}
-
-function markSorted() {
-  const bars = document.getElementsByClassName("bar");
-  for (let i = 0; i < bars.length; i++) {
-    bars[i].style.backgroundColor = "green";
-  }
-}
-
-// Bubble Sort
+// 🫧 Bubble Sort
 async function bubbleSort() {
-  const bars = document.getElementsByClassName("bar");
+  const bars = document.querySelectorAll(".bar");
   for (let i = 0; i < array.length - 1; i++) {
     for (let j = 0; j < array.length - i - 1; j++) {
-      bars[j].style.backgroundColor = "red";
-      bars[j + 1].style.backgroundColor = "red";
-
-      await sleep(100);
-
+      bars[j].style.background = "red";
+      bars[j + 1].style.background = "red";
       if (array[j] > array[j + 1]) {
         [array[j], array[j + 1]] = [array[j + 1], array[j]];
         bars[j].style.height = `${array[j]}px`;
         bars[j + 1].style.height = `${array[j + 1]}px`;
       }
-
-      bars[j].style.backgroundColor = "teal";
-      bars[j + 1].style.backgroundColor = "teal";
+      await sleep(50);
+      bars[j].style.background = "#00bcd4";
+      bars[j + 1].style.background = "#00bcd4";
     }
   }
 }
 
-// Quick Sort
-async function quickSort(low, high) {
-  if (low < high) {
-    const pi = await partition(low, high);
-    await quickSort(low, pi - 1);
-    await quickSort(pi + 1, high);
+// 🔹 Selection Sort
+async function selectionSort() {
+  const bars = document.querySelectorAll(".bar");
+  for (let i = 0; i < array.length; i++) {
+    let minIndex = i;
+    bars[i].style.background = "yellow";
+    for (let j = i + 1; j < array.length; j++) {
+      bars[j].style.background = "red";
+      if (array[j] < array[minIndex]) minIndex = j;
+      await sleep(50);
+      bars[j].style.background = "#00bcd4";
+    }
+    [array[i], array[minIndex]] = [array[minIndex], array[i]];
+    bars[i].style.height = `${array[i]}px`;
+    bars[minIndex].style.height = `${array[minIndex]}px`;
+    bars[i].style.background = "green";
   }
 }
 
-async function partition(low, high) {
-  const bars = document.getElementsByClassName("bar");
-  let pivot = array[high];
-  bars[high].style.backgroundColor = "orange";
+// 🔸 Insertion Sort
+async function insertionSort() {
+  const bars = document.querySelectorAll(".bar");
+  for (let i = 1; i < array.length; i++) {
+    let key = array[i];
+    let j = i - 1;
+    bars[i].style.background = "red";
+    while (j >= 0 && array[j] > key) {
+      array[j + 1] = array[j];
+      bars[j + 1].style.height = `${array[j]}px`;
+      j--;
+      await sleep(50);
+    }
+    array[j + 1] = key;
+    bars[j + 1].style.height = `${key}px`;
+    bars[i].style.background = "green";
+  }
+}
 
+// 🧩 Merge Sort
+async function mergeSortWrapper() {
+  await mergeSort(array, 0, array.length - 1);
+}
+
+async function mergeSort(arr, left, right) {
+  if (left >= right) return;
+  const mid = Math.floor((left + right) / 2);
+  await mergeSort(arr, left, mid);
+  await mergeSort(arr, mid + 1, right);
+  await merge(arr, left, mid, right);
+}
+
+async function merge(arr, left, mid, right) {
+  const bars = document.querySelectorAll(".bar");
+  const leftPart = arr.slice(left, mid + 1);
+  const rightPart = arr.slice(mid + 1, right + 1);
+  let i = 0, j = 0, k = left;
+  while (i < leftPart.length && j < rightPart.length) {
+    bars[k].style.background = "red";
+    await sleep(50);
+    if (leftPart[i] <= rightPart[j]) {
+      arr[k] = leftPart[i++];
+    } else {
+      arr[k] = rightPart[j++];
+    }
+    bars[k].style.height = `${arr[k]}px`;
+    bars[k].style.background = "#00bcd4";
+    k++;
+  }
+  while (i < leftPart.length) {
+    arr[k] = leftPart[i++];
+    bars[k].style.height = `${arr[k]}px`;
+    await sleep(30);
+    k++;
+  }
+  while (j < rightPart.length) {
+    arr[k] = rightPart[j++];
+    bars[k].style.height = `${arr[k]}px`;
+    await sleep(30);
+    k++;
+  }
+}
+
+// ⚡ Quick Sort
+async function quickSortWrapper() {
+  await quickSort(array, 0, array.length - 1);
+}
+
+async function quickSort(arr, low, high) {
+  if (low < high) {
+    let pi = await partition(arr, low, high);
+    await quickSort(arr, low, pi - 1);
+    await quickSort(arr, pi + 1, high);
+  }
+}
+
+async function partition(arr, low, high) {
+  const bars = document.querySelectorAll(".bar");
+  let pivot = arr[high];
+  bars[high].style.background = "yellow";
   let i = low - 1;
   for (let j = low; j < high; j++) {
-    bars[j].style.backgroundColor = "red";
-    await sleep(100);
-
-    if (array[j] < pivot) {
+    bars[j].style.background = "red";
+    await sleep(50);
+    if (arr[j] < pivot) {
       i++;
-      [array[i], array[j]] = [array[j], array[i]];
-      bars[i].style.height = `${array[i]}px`;
-      bars[j].style.height = `${array[j]}px`;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      bars[i].style.height = `${arr[i]}px`;
+      bars[j].style.height = `${arr[j]}px`;
     }
-    bars[j].style.backgroundColor = "teal";
+    bars[j].style.background = "#00bcd4";
   }
-
-  [array[i + 1], array[high]] = [array[high], array[i + 1]];
-  bars[i + 1].style.height = `${array[i + 1]}px`;
-  bars[high].style.height = `${array[high]}px`;
-
-  bars[high].style.backgroundColor = "teal";
+  [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+  bars[i + 1].style.height = `${arr[i + 1]}px`;
+  bars[high].style.height = `${arr[high]}px`;
+  bars[high].style.background = "#00bcd4";
   return i + 1;
 }
 
-// Merge Sort
-async function mergeSort(l, r) {
-  if (l < r) {
-    const mid = Math.floor((l + r) / 2);
-    await mergeSort(l, mid);
-    await mergeSort(mid + 1, r);
-    await merge(l, mid, r);
-  }
-}
-
-async function merge(l, m, r) {
-  const bars = document.getElementsByClassName("bar");
-
-  const left = array.slice(l, m + 1);
-  const right = array.slice(m + 1, r + 1);
-
-  let i = 0, j = 0, k = l;
-
-  while (i < left.length && j < right.length) {
-    bars[k].style.backgroundColor = "red";
-    await sleep(100);
-
-    if (left[i] <= right[j]) {
-      array[k] = left[i];
-      i++;
-    } else {
-      array[k] = right[j];
-      j++;
-    }
-
-    bars[k].style.height = `${array[k]}px`;
-    bars[k].style.backgroundColor = "teal";
-    k++;
-  }
-
-  while (i < left.length) {
-    bars[k].style.backgroundColor = "red";
-    await sleep(100);
-
-    array[k] = left[i];
-    bars[k].style.height = `${array[k]}px`;
-    bars[k].style.backgroundColor = "teal";
-    i++;
-    k++;
-  }
-
-  while (j < right.length) {
-    bars[k].style.backgroundColor = "red";
-    await sleep(100);
-
-    array[k] = right[j];
-    bars[k].style.height = `${array[k]}px`;
-    bars[k].style.backgroundColor = "teal";
-    j++;
-    k++;
-  }
-}
-
-window.onload = generateBars;
+// Generate bars initially
+generateBars();
